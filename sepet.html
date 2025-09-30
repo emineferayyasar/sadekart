@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepet - SADEKART</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { 
+            font-family:'Times New Roman', serif; 
+            background: #FFF9E6;
+            color:white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(76, 175, 80, 0.9);
+            backdrop-filter: blur(20px);
+            color:white; 
+            padding:15px 20px; 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center;
+            box-shadow:0 4px 15px rgba(0,0,0,0.1);
+            position:sticky; top:0; z-index:1000;
+            flex-shrink: 0;
+        }
+        .header-title { font-size:24px; font-weight:bold; }
+        .header-buttons { display:flex; gap:15px; align-items:center; }
+        .header-buttons a {
+            background: white;
+            color: #4CAF50; 
+            padding:10px 18px; 
+            border-radius:25px; 
+            font-size:14px; 
+            text-decoration:none; 
+            font-weight:bold; 
+            border:2px solid rgba(255,255,255,0.3); 
+            transition: all 0.3s ease;
+            display:inline-flex; 
+            align-items:center; 
+            justify-content:center; 
+            gap:5px;
+        }
+        .header-buttons a:hover { 
+            background: #FFD700;
+            color: #4CAF50;
+            border: 2px solid #FFA500;
+            transform: translateY(-2px); 
+            box-shadow:0 6px 20px rgba(0,0,0,0.2); 
+        }
+        .header-buttons .cart-btn { position: relative; }
+        .cart-badge {
+            position:absolute; top:-5px; right:-5px; background:#e74c3c; 
+            color:white; border-radius:50%; width:20px; height:20px; 
+            font-size:11px; display:none; align-items:center; justify-content:center;
+            border:2px solid white; animation:pulse 2s infinite; font-weight:bold;
+        }
+        .cart-badge.show { display:flex; }
+        @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.2); } }
+
+        /* SEPET */
+        h1 { 
+            color: #4CAF50; 
+            margin: 10px 0; 
+            font-size: 36px;
+            text-align: center; 
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5); 
+        }
+        .cart-container {
+            max-width: 800px;
+            margin: 10px auto;
+            padding: 15px;
+            background: #66BB6A;
+            backdrop-filter: blur(5px);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            flex-grow: 1;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .cart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border-color: #388E3C;
+            border-width: 3px;
+            background: #388E3C;
+        }
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .cart-table th, .cart-table td {
+            padding: 10px;
+            text-align: center;
+            color: #E0E0E0;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .cart-table th {
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .cart-table input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 12px;
+            text-align: center;
+        }
+        .cart-table input[type="number"]:focus {
+            border-color: #FFD700;
+            outline: none;
+        }
+        .cart-table .btn {
+            background: white;
+            color: #4CAF50;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+        .cart-table .btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .cart-table .btn:active {
+            transform: translateY(0);
+        }
+        .cart-summary {
+            text-align: right;
+            color: #E0E0E0;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .cart-summary p {
+            margin: 5px 0;
+        }
+        .cart-summary .total {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .checkout-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 200px;
+            display: block;
+            margin: 0 auto;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .checkout-btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .checkout-btn:active {
+            transform: translateY(0);
+        }
+        .empty-cart {
+            text-align: center;
+            color: #E0E0E0;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        /* ÖDEME MODALI */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: relative;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-content h2 {
+            font-size: 28px;
+            color: #FFD700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .modal-content input:focus {
+            border-color: #FFD700;
+            box-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+        .modal-content input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .modal-content .error, .modal-content .success {
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .modal-content .error {
+            color: #FF4500;
+        }
+        .modal-content .success {
+            color: #FFD700;
+        }
+        .modal-content button.submit-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 10px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            width: 100%;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        .modal-content button.submit-btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close-btn:hover {
+            color: #FFD700;
+        }
+
+        /* LOGIN/KAYIT MODALI */
+        .auth-modal .modal-content {
+            padding: 30px;
+            max-width: 400px;
+        }
+        .auth-modal .modal-content h2 {
+            font-size: 32px;
+        }
+        .auth-modal .toggle-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .auth-modal .toggle-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            width: 48%;
+        }
+        .auth-modal .toggle-btn.active {
+            background: #FFD700;
+            border-color: #FFA500;
+            color: #4CAF50;
+        }
+        .auth-modal .toggle-btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        .auth-modal .form {
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .auth-modal .form.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* FOOTER */
+        footer { 
+            background: rgba(76, 175, 80, 0.9);
+            backdrop-filter: blur(20px);
+            text-align: center; 
+            padding: 20px;
+            font-size: 14px; 
+            color: #FFFFFF; 
+            border-top: 1px solid rgba(255,255,255,0.3);
+            flex-shrink: 0;
+        }
+
+        @media(max-width:768px){
+            .header{flex-direction:column; gap:10px; padding:10px;}
+            .header-title{text-align:center; margin-left:0; order:-1; font-size:20px;}
+            .header-buttons { flex-wrap: wrap; gap: 8px; justify-content: center; }
+            .header-buttons a { padding:8px 12px; font-size:12px; }
+            .cart-container { padding: 10px; max-width: 90%; }
+            .cart-table th, .cart-table td { font-size: 11px; padding: 8px; }
+            .cart-table input[type="number"] { width: 50px; font-size: 11px; }
+            .cart-table .btn { padding: 6px 10px; font-size: 11px; }
+            .cart-summary { font-size: 12px; }
+            .cart-summary .total { font-size: 14px; }
+            .checkout-btn { padding: 8px 12px; font-size: 12px; max-width: 100%; }
+            h1 { font-size: 28px; margin: 8px 0; }
+            .modal-content { padding: 15px; max-width: 90%; }
+            .modal-content h2 { font-size: 24px; }
+            .modal-content input { font-size: 12px; padding: 8px; }
+            .modal-content button.submit-btn { font-size: 12px; padding: 8px; }
+            .auth-modal .modal-content { padding: 20px; }
+            .auth-modal .modal-content h2 { font-size: 24px; }
+            .auth-modal .toggle-btn { font-size: 14px; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-title">🚜 SADEKART E-TİCARET SİTESİ</div>
+        <div class="header-buttons">
+            <a href="index.html">🏠 Ana Sayfa</a>
+            <a href="urunler.html">🌾 Ürünler</a>
+            <a href="sepet.html" class="cart-btn">🛒 Sepet
+                <span class="cart-badge" id="cart-badge">0</span>
+            </a>
+            <a href="#" onclick="openAuthModal()">🔐 Giriş Yap / Kayıt Ol</a>
+        </div>
+    </div>
+
+    <!-- LOGIN/KAYIT MODALI -->
+    <div class="modal auth-modal" id="authModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeAuthModal()">&times;</span>
+            <h2>🚜 Giriş / Kayıt 🌾</h2>
+            <div class="toggle-buttons">
+                <button class="toggle-btn active" onclick="showForm('login')">Giriş Yap</button>
+                <button class="toggle-btn" onclick="showForm('register')">Kayıt Ol</button>
+            </div>
+            <div id="auth-error" class="error"></div>
+            <div id="auth-success" class="success"></div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="form active">
+                <input type="email" id="loginEmail" placeholder="E-posta" autocomplete="email" required>
+                <input type="password" id="loginPassword" placeholder="Şifre" autocomplete="current-password" required>
+                <button type="submit" class="submit-btn">Giriş Yap</button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="form">
+                <input type="text" id="registerName" placeholder="İsim Soyisim" autocomplete="name" required>
+                <input type="email" id="registerEmail" placeholder="E-posta" autocomplete="email" required>
+                <input type="tel" id="registerPhone" placeholder="Telefon No" autocomplete="tel" required>
+                <input type="password" id="registerPassword" placeholder="Şifre" autocomplete="new-password" required>
+                <button type="submit" class="submit-btn">Kayıt Ol</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ÖDEME MODALI -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCheckoutModal()">&times;</span>
+            <h2>💳 Ödeme Yap</h2>
+            <div id="checkout-error" class="error"></div>
+            <div id="checkout-success" class="success"></div>
+            <form id="checkoutForm">
+                <input type="text" id="cardName" placeholder="Kart Üzerindeki İsim" autocomplete="cc-name" required>
+                <input type="text" id="cardNumber" placeholder="Kart Numarası (16 hane)" autocomplete="cc-number" required>
+                <input type="text" id="cardExpiry" placeholder="Son Kullanma Tarihi (AA/YY)" autocomplete="cc-exp" required>
+                <input type="text" id="cardCVV" placeholder="CVV (3 hane)" autocomplete="cc-csc" required>
+                <button type="submit" class="submit-btn">Ödeme Yap</button>
+            </form>
+            <div id="order-summary" class="cart-summary">
+                <h3>Sipariş Özeti</h3>
+                <p>Sepet Toplamı: <span id="summary-subtotal">0 TL</span></p>
+                <p>KDV (%20): <span id="summary-tax">0 TL</span></p>
+                <p class="total">Genel Toplam: <span id="summary-total">0 TL</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEPET -->
+    <h1>🛒 SEPET</h1>
+    <div class="cart-container">
+        <h2>Sepet Özeti</h2>
+        <table class="cart-table" id="cart-table">
+            <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Fiyat</th>
+                    <th>Adet</th>
+                    <th>Toplam</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="cart-items"></tbody>
+        </table>
+        <div class="empty-cart" id="empty-cart" style="display: none;">Sepetiniz boş!</div>
+        <div class="cart-summary">
+            <p>Sepet Toplamı: <span id="cart-subtotal">0 TL</span></p>
+            <p>KDV (%20): <span id="cart-tax">0 TL</span></p>
+            <p class="total">Genel Toplam: <span id="cart-total">0 TL</span></p>
+        </div>
+        <button class="checkout-btn" onclick="openCheckoutModal()">Ödeme Yap</button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        @sadekart-eticaret 📍 Teknokent/Adana | 📞 0544 485 09 95 | 🚜💻 Tarım Teknolojileri
+    </footer>
+
+    <script>
+        function openAuthModal() {
+            document.getElementById('authModal').style.display = 'flex';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('loginForm').reset();
+            document.getElementById('registerForm').reset();
+            document.getElementById('auth-error').style.display = 'none';
+            document.getElementById('auth-success').style.display = 'none';
+            showForm('login');
+        }
+
+        function showForm(formType) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const toggleButtons = document.querySelectorAll('.auth-modal .toggle-btn');
+            loginForm.classList.remove('active');
+            registerForm.classList.remove('active');
+            toggleButtons.forEach(btn => btn.classList.remove('active'));
+            
+            if (formType === 'login') {
+                loginForm.classList.add('active');
+                toggleButtons[0].classList.add('active');
+            } else {
+                registerForm.classList.add('active');
+                toggleButtons[1].classList.add('active');
+            }
+        }
+
+        function showAuthError(message) {
+            const errorDiv = document.getElementById('auth-error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 3000);
+        }
+
+        function showAuthSuccess(message) {
+            const successDiv = document.getElementById('auth-success');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => { successDiv.style.display = 'none'; }, 3000);
+        }
+
+        function validateAuthForm(formType) {
+            if (formType === 'login') {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                if (!email || !password) {
+                    showAuthError('Lütfen tüm alanları doldurun');
+                    return false;
+                }
+                if (!/\S+@\S+\.\S+/.test(email)) {
+                    showAuthError('Geçerli bir e-posta adresi girin');
+                    return false;
+                }
+                if (password.length < 6) {
+                    showAuthError('Şifre en az 6 karakter olmalı');
+                    return false;
+                }
+            } else {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const phone = document.getElementById('registerPhone').value;
+                const password = document.getElementById('registerPassword').value;
+                if (!name || !email || !phone || !password) {
+                    showAuthError('Lütfen tüm alanları doldurun');
+                    return false;
+                }
+                if (!/\S+@\S+\.\S+/.test(email)) {
+                    showAuthError('Geçerli bir e-posta adresi girin');
+                    return false;
+                }
+                if (!/^\d{10}$/.test(phone)) {
+                    showAuthError('Telefon numarası 10 haneli olmalı');
+                    return false;
+                }
+                if (password.length < 6) {
+                    showAuthError('Şifre en az 6 karakter olmalı');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function handleAuthSubmit(type) {
+            if (validateAuthForm(type)) {
+                if (type === 'login') {
+                    showAuthSuccess('Giriş başarılı!');
+                    document.getElementById('loginForm').reset();
+                    setTimeout(closeAuthModal, 1000);
+                } else {
+                    showAuthSuccess('Kayıt başarılı!');
+                    document.getElementById('registerForm').reset();
+                    setTimeout(closeAuthModal, 1000);
+                }
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleAuthSubmit('login');
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleAuthSubmit('register');
+        });
+
+        document.getElementById('authModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('authModal')) {
+                closeAuthModal();
+            }
+        });
+
+        function openCheckoutModal() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cart.length === 0) {
+                alert('Sepetiniz boş! Lütfen ürün ekleyin.');
+                return;
+            }
+            document.getElementById('checkoutModal').style.display = 'flex';
+            updateOrderSummary();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+            document.getElementById('checkoutForm').reset();
+            document.getElementById('checkout-error').style.display = 'none';
+            document.getElementById('checkout-success').style.display = 'none';
+        }
+
+        function showCheckoutError(message) {
+            const errorDiv = document.getElementById('checkout-error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 3000);
+        }
+
+        function showCheckoutSuccess(message) {
+            const successDiv = document.getElementById('checkout-success');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => { 
+                successDiv.style.display = 'none'; 
+                closeCheckoutModal();
+                localStorage.setItem('cart', '[]');
+                updateCart();
+                updateCartCount();
+            }, 2000);
+        }
+
+        function validateCheckoutForm() {
+            const cardName = document.getElementById('cardName').value;
+            const cardNumber = document.getElementById('cardNumber').value;
+            const cardExpiry = document.getElementById('cardExpiry').value;
+            const cardCVV = document.getElementById('cardCVV').value;
+
+            if (!cardName || !cardNumber || !cardExpiry || !cardCVV) {
+                showCheckoutError('Lütfen tüm alanları doldurun');
+                return false;
+            }
+            if (!/^\d{16}$/.test(cardNumber)) {
+                showCheckoutError('Kart numarası 16 haneli olmalı');
+                return false;
+            }
+            if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+                showCheckoutError('Son kullanma tarihi AA/YY formatında olmalı');
+                return false;
+            }
+            if (!/^\d{3}$/.test(cardCVV)) {
+                showCheckoutError('CVV 3 haneli olmalı');
+                return false;
+            }
+            return true;
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (validateCheckoutForm()) {
+                showCheckoutSuccess('Ödeme başarılı! Siparişiniz alındı.');
+            }
+        });
+
+        document.getElementById('checkoutModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('checkoutModal')) {
+                closeCheckoutModal();
+            }
+        });
+
+        function updateCart() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const cartItems = document.getElementById('cart-items');
+            const emptyCart = document.getElementById('empty-cart');
+            const cartSubtotal = document.getElementById('cart-subtotal');
+            const cartTax = document.getElementById('cart-tax');
+            const cartTotal = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                emptyCart.style.display = 'block';
+                cartItems.innerHTML = '';
+                cartSubtotal.textContent = '0 TL';
+                cartTax.textContent = '0 TL';
+                cartTotal.textContent = '0 TL';
+                return;
+            }
+
+            emptyCart.style.display = 'none';
+            cartItems.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const total = item.price * item.quantity;
+                subtotal += total;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.price.toLocaleString('tr-TR')} TL</td>
+                    <td><input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${item.id}, this.value)"></td>
+                    <td>${total.toLocaleString('tr-TR')} TL</td>
+                    <td><button class="btn" onclick="removeFromCart(${item.id})">Sil</button></td>
+                `;
+                cartItems.appendChild(row);
+            });
+
+            const tax = subtotal * 0.2;
+            const total = subtotal + tax;
+            cartSubtotal.textContent = `${subtotal.toLocaleString('tr-TR')} TL`;
+            cartTax.textContent = `${tax.toLocaleString('tr-TR')} TL`;
+            cartTotal.textContent = `${total.toLocaleString('tr-TR')} TL`;
+        }
+
+        function updateOrderSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const tax = subtotal * 0.2;
+            const total = subtotal + tax;
+            document.getElementById('summary-subtotal').textContent = `${subtotal.toLocaleString('tr-TR')} TL`;
+            document.getElementById('summary-tax').textContent = `${tax.toLocaleString('tr-TR')} TL`;
+            document.getElementById('summary-total').textContent = `${total.toLocaleString('tr-TR')} TL`;
+        }
+
+        function updateQuantity(id, quantity) {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity = Math.max(1, parseInt(quantity));
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCart();
+                updateCartCount();
+            }
+        }
+
+        function removeFromCart(id) {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart = cart.filter(item => item.id !== id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCart();
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const badge = document.getElementById('cart-badge');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.classList.toggle('show', count > 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCart();
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>

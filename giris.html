@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SADEKART - Giriş / Kayıt</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Times New Roman', serif;
+            background: url('images/arazi.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* HEADER */
+        .header {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+        .header-title { font-size: 24px; font-weight: bold; }
+        .header-buttons { display: flex; gap: 15px; align-items: center; }
+        .header-buttons a {
+            background: white;
+            color: #4CAF50;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 14px;
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .header-buttons a:hover {
+            background: #FFD700;
+            color: #4CAF50;
+            border: 2px solid #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        /* AUTH CONTAINER */
+        .auth-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin: 20px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .auth-container h2 {
+            font-size: 32px;
+            color: #FFD700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        .auth-container .toggle-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .auth-container .toggle-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            width: 48%;
+        }
+        .auth-container .toggle-btn.active {
+            background: #FFD700;
+            border-color: #FFA500;
+            color: #4CAF50;
+        }
+        .auth-container .toggle-btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        .auth-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .auth-container input:focus {
+            border-color: #FFD700;
+            box-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+        .auth-container input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .auth-container .error {
+            color: #FF4500;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .auth-container .form {
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .auth-container .form.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .auth-container button.submit-btn {
+            background: white;
+            color: #4CAF50;
+            padding: 12px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        .auth-container button.submit-btn:hover {
+            background: #FFD700;
+            border-color: #FFA500;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        /* FOOTER */
+        footer {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: white;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            width: 100%;
+            margin-top: auto;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .auth-container { padding: 20px; max-width: 90%; }
+            .auth-container h2 { font-size: 24px; }
+            .auth-container input { font-size: 14px; padding: 10px; }
+            .auth-container .toggle-btn, .auth-container button.submit-btn { font-size: 14px; padding: 10px; }
+            .header-title { font-size: 20px; }
+            .header-buttons { flex-wrap: wrap; gap: 8px; justify-content: center; }
+            .header-buttons a { padding: 8px 12px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-title">🚜 SADEKART E-TİCARET SİTESİ</div>
+        <div class="header-buttons">
+            <a href="index.html">🏠 Ana Sayfa</a>
+            <a href="urunler.html">🌾 Ürünler</a>
+            <a href="sepet.html">🛒 Sepet</a>
+            <a href="giris.html">🔐 Giriş Yap / Kayıt Ol</a>
+        </div>
+    </div>
+
+    <!-- AUTH FORM -->
+    <div class="auth-container">
+        <h2>🚜 Giriş / Kayıt 🌾</h2>
+        <div class="toggle-buttons">
+            <button class="toggle-btn active" onclick="showForm('login')">Giriş Yap</button>
+            <button class="toggle-btn" onclick="showForm('register')">Kayıt Ol</button>
+        </div>
+        <div id="error" class="error"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="form active">
+            <input type="email" id="loginEmail" placeholder="E-posta" autocomplete="email" required>
+            <input type="password" id="loginPassword" placeholder="Şifre" autocomplete="current-password" required>
+            <button type="submit" class="submit-btn" onclick="handleSubmit('login')">Giriş Yap</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" class="form">
+            <input type="text" id="registerName" placeholder="İsim Soyisim" autocomplete="name" required>
+            <input type="email" id="registerEmail" placeholder="E-posta" autocomplete="email" required>
+            <input type="tel" id="registerPhone" placeholder="Telefon No" autocomplete="tel" required>
+            <input type="password" id="registerPassword" placeholder="Şifre" autocomplete="new-password" required>
+            <button type="submit" class="submit-btn" onclick="handleSubmit('register')">Kayıt Ol</button>
+        </form>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        @sadekart-eticaret 📍 Teknokent/Adana | 📞 0544 485 09 95 | 🚜💻 Tarım Teknolojileri
+    </footer>
+
+    <script>
+        const errorDiv = document.getElementById('error');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const toggleButtons = document.querySelectorAll('.toggle-btn');
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 3000);
+        }
+
+        function showForm(formType) {
+            loginForm.classList.remove('active');
+            registerForm.classList.remove('active');
+            toggleButtons.forEach(btn => btn.classList.remove('active'));
+            
+            if (formType === 'login') {
+                loginForm.classList.add('active');
+                toggleButtons[0].classList.add('active');
+            } else {
+                registerForm.classList.add('active');
+                toggleButtons[1].classList.add('active');
+            }
+        }
+
+        function validateForm(formType) {
+            if (formType === 'login') {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                if (!email || !password) {
+                    showError('Lütfen tüm alanları doldurun');
+                    return false;
+                }
+                if (!/\S+@\S+\.\S+/.test(email)) {
+                    showError('Geçerli bir e-posta adresi girin');
+                    return false;
+                }
+                if (password.length < 6) {
+                    showError('Şifre en az 6 karakter olmalı');
+                    return false;
+                }
+            } else {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const phone = document.getElementById('registerPhone').value;
+                const password = document.getElementById('registerPassword').value;
+                if (!name || !email || !phone || !password) {
+                    showError('Lütfen tüm alanları doldurun');
+                    return false;
+                }
+                if (!/\S+@\S+\.\S+/.test(email)) {
+                    showError('Geçerli bir e-posta adresi girin');
+                    return false;
+                }
+                if (!/^\d{10}$/.test(phone)) {
+                    showError('Telefon numarası 10 haneli olmalı');
+                    return false;
+                }
+                if (password.length < 6) {
+                    showError('Şifre en az 6 karakter olmalı');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function handleSubmit(type) {
+            if (validateForm(type)) {
+                if (type === 'login') {
+                    loginForm.reset();
+                } else {
+                    registerForm.reset();
+                }
+            }
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleSubmit('login');
+        });
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleSubmit('register');
+        });
+    </script>
+</body>
+</html>
