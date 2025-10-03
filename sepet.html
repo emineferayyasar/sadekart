@@ -108,6 +108,12 @@
             font-weight: bold;
             text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
         }
+        .cart-table img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
         .cart-table input[type="number"] {
             width: 60px;
             padding: 5px;
@@ -156,7 +162,12 @@
             font-weight: bold;
             font-size: 16px;
         }
-        .checkout-btn {
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .checkout-btn, .order-summary-btn {
             background: white;
             color: #4CAF50;
             padding: 10px 20px;
@@ -167,18 +178,16 @@
             transition: all 0.3s ease;
             width: 100%;
             max-width: 200px;
-            display: block;
-            margin: 0 auto;
             font-size: 14px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
         }
-        .checkout-btn:hover {
+        .checkout-btn:hover, .order-summary-btn:hover {
             background: #FFD700;
             border-color: #FFA500;
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(0,0,0,0.3);
         }
-        .checkout-btn:active {
+        .checkout-btn:active, .order-summary-btn:active {
             transform: translateY(0);
         }
         .empty-cart {
@@ -188,7 +197,7 @@
             margin: 20px 0;
         }
 
-        /* ÖDEME MODALI */
+        /* MODALLAR */
         .modal {
             display: none;
             position: fixed;
@@ -206,7 +215,7 @@
             backdrop-filter: blur(10px);
             padding: 20px;
             border-radius: 15px;
-            max-width: 400px;
+            max-width: 500px;
             width: 90%;
             text-align: center;
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -223,7 +232,7 @@
             margin-bottom: 15px;
             text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
         }
-        .modal-content input {
+        .modal-content input, .modal-content textarea {
             width: 100%;
             padding: 10px;
             margin: 8px 0;
@@ -235,11 +244,15 @@
             outline: none;
             transition: all 0.3s ease;
         }
-        .modal-content input:focus {
+        .modal-content textarea {
+            border-radius: 10px;
+            resize: vertical;
+        }
+        .modal-content input:focus, .modal-content textarea:focus {
             border-color: #FFD700;
             box-shadow: 0 0 10px rgba(255,215,0,0.5);
         }
-        .modal-content input::placeholder {
+        .modal-content input::placeholder, .modal-content textarea::placeholder {
             color: rgba(255,255,255,0.7);
         }
         .modal-content .error, .modal-content .success {
@@ -270,7 +283,7 @@
             background: #FFD700;
             border-color: #FFA500;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
         }
         .close-btn {
             position: absolute;
@@ -283,6 +296,32 @@
         }
         .close-btn:hover {
             color: #FFD700;
+        }
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .order-table th, .order-table td {
+            padding: 10px;
+            text-align: center;
+            color: #E0E0E0;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .order-table th {
+            color: #FFD700;
+            font-weight: bold;
+        }
+        .order-table img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .order-table .paid {
+            color: #FFD700;
+            font-weight: bold;
         }
 
         /* LOGIN/KAYIT MODALI */
@@ -354,19 +393,23 @@
             .header-buttons a { padding:8px 12px; font-size:12px; }
             .cart-container { padding: 10px; max-width: 90%; }
             .cart-table th, .cart-table td { font-size: 11px; padding: 8px; }
+            .cart-table img { width: 80px; height: 80px; }
             .cart-table input[type="number"] { width: 50px; font-size: 11px; }
             .cart-table .btn { padding: 6px 10px; font-size: 11px; }
             .cart-summary { font-size: 12px; }
             .cart-summary .total { font-size: 14px; }
-            .checkout-btn { padding: 8px 12px; font-size: 12px; max-width: 100%; }
+            .action-buttons { flex-direction: column; gap: 8px; }
+            .checkout-btn, .order-summary-btn { padding: 8px 12px; font-size: 12px; max-width: 100%; }
             h1 { font-size: 28px; margin: 8px 0; }
             .modal-content { padding: 15px; max-width: 90%; }
             .modal-content h2 { font-size: 24px; }
-            .modal-content input { font-size: 12px; padding: 8px; }
+            .modal-content input, .modal-content textarea { font-size: 12px; padding: 8px; }
             .modal-content button.submit-btn { font-size: 12px; padding: 8px; }
             .auth-modal .modal-content { padding: 20px; }
             .auth-modal .modal-content h2 { font-size: 24px; }
             .auth-modal .toggle-btn { font-size: 14px; padding: 8px; }
+            .order-table img { width: 80px; height: 80px; }
+            .order-table th, .order-table td { font-size: 11px; padding: 8px; }
         }
     </style>
 </head>
@@ -437,6 +480,50 @@
         </div>
     </div>
 
+    <!-- ADRES MODALI -->
+    <div class="modal" id="addressModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeAddressModal()">&times;</span>
+            <h2>📍 Teslimat Adresi</h2>
+            <div id="address-error" class="error"></div>
+            <div id="address-success" class="success"></div>
+            <form id="addressForm">
+                <textarea id="address" placeholder="Adres" required></textarea>
+                <input type="text" id="city" placeholder="Şehir" required>
+                <input type="text" id="postalCode" placeholder="Posta Kodu" required>
+                <button type="submit" class="submit-btn">Adresi Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SİPARİŞ ÖZETİ MODALI -->
+    <div class="modal" id="orderSummaryModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeOrderSummaryModal()">&times;</span>
+            <h2>📋 Sipariş Özeti</h2>
+            <p>Sipariş No: <span id="order-number"></span></p>
+            <p>Ödeme Tarihi: <span id="order-date"></span></p>
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Ad</th>
+                        <th>Fiyat</th>
+                        <th>Adet</th>
+                        <th>Toplam</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="order-items"></tbody>
+            </table>
+            <div class="cart-summary">
+                <p>Sepet Toplamı: <span id="order-subtotal">0 TL</span></p>
+                <p>KDV (%20): <span id="order-tax">0 TL</span></p>
+                <p class="total">Genel Toplam: <span id="order-total">0 TL</span></p>
+            </div>
+        </div>
+    </div>
+
     <!-- SEPET -->
     <h1>🛒 SEPET</h1>
     <div class="cart-container">
@@ -444,6 +531,7 @@
         <table class="cart-table" id="cart-table">
             <thead>
                 <tr>
+                    <th>Resim</th>
                     <th>Ürün</th>
                     <th>Fiyat</th>
                     <th>Adet</th>
@@ -459,7 +547,10 @@
             <p>KDV (%20): <span id="cart-tax">0 TL</span></p>
             <p class="total">Genel Toplam: <span id="cart-total">0 TL</span></p>
         </div>
-        <button class="checkout-btn" onclick="openCheckoutModal()">Ödeme Yap</button>
+        <div class="action-buttons">
+            <button class="checkout-btn" onclick="openCheckoutModal()">Ödeme Yap</button>
+            <button class="order-summary-btn" onclick="openOrderSummaryModal()">Sipariş Özeti</button>
+        </div>
     </div>
 
     <!-- FOOTER -->
@@ -468,6 +559,29 @@
     </footer>
 
     <script>
+        const products = [
+            {
+                id: 1,
+                name: 'Otomatik Ekim Makinesi',
+                price: 300000,
+                image: 'images/ekim-makinesi.jpg'
+            },
+            {
+                id: 2,
+                name: 'Lahana Hasat Robotu',
+                price: 400000,
+                image: 'images/lahana-toplama-makinesi.jpg'
+            },
+            {
+                id: 3,
+                name: 'Otonom Akıllı Traktör',
+                price: 500000,
+                image: 'images/otonom-traktor.jpg'
+            }
+        ];
+
+        let lastOrder = null;
+
         function openAuthModal() {
             document.getElementById('authModal').style.display = 'flex';
         }
@@ -612,11 +726,13 @@
             successDiv.textContent = message;
             successDiv.style.display = 'block';
             setTimeout(() => { 
-                successDiv.style.display = 'none'; 
+                successDiv.style.display = 'none';
                 closeCheckoutModal();
+                lastOrder = JSON.parse(localStorage.getItem('cart') || '[]');
                 localStorage.setItem('cart', '[]');
                 updateCart();
                 updateCartCount();
+                openAddressModal();
             }, 2000);
         }
 
@@ -648,13 +764,90 @@
         document.getElementById('checkoutForm').addEventListener('submit', (e) => {
             e.preventDefault();
             if (validateCheckoutForm()) {
-                showCheckoutSuccess('Ödeme başarılı! Siparişiniz alındı.');
+                showCheckoutSuccess('Ödeme başarılı! Adres bilgilerinizi giriniz.');
             }
         });
 
         document.getElementById('checkoutModal').addEventListener('click', (e) => {
             if (e.target === document.getElementById('checkoutModal')) {
                 closeCheckoutModal();
+            }
+        });
+
+        function openAddressModal() {
+            document.getElementById('addressModal').style.display = 'flex';
+        }
+
+        function closeAddressModal() {
+            document.getElementById('addressModal').style.display = 'none';
+            document.getElementById('addressForm').reset();
+            document.getElementById('address-error').style.display = 'none';
+            document.getElementById('address-success').style.display = 'none';
+            openOrderSummaryModal();
+        }
+
+        function showAddressError(message) {
+            const errorDiv = document.getElementById('address-error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 3000);
+        }
+
+        function showAddressSuccess(message) {
+            const successDiv = document.getElementById('address-success');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => { 
+                successDiv.style.display = 'none';
+                closeAddressModal();
+            }, 2000);
+        }
+
+        function validateAddressForm() {
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const postalCode = document.getElementById('postalCode').value;
+
+            if (!address || !city || !postalCode) {
+                showAddressError('Lütfen tüm alanları doldurun');
+                return false;
+            }
+            if (!/^\d{5}$/.test(postalCode)) {
+                showAddressError('Posta kodu 5 haneli olmalı');
+                return false;
+            }
+            return true;
+        }
+
+        document.getElementById('addressForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (validateAddressForm()) {
+                showAddressSuccess('Adres kaydedildi! Sipariş özetinizi kontrol edebilirsiniz.');
+            }
+        });
+
+        document.getElementById('addressModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('addressModal')) {
+                closeAddressModal();
+            }
+        });
+
+        function openOrderSummaryModal() {
+            if (!lastOrder || lastOrder.length === 0) {
+                alert('Henüz sipariş verilmedi!');
+                return;
+            }
+            document.getElementById('orderSummaryModal').style.display = 'flex';
+            updateOrderSummaryModal();
+        }
+
+        function closeOrderSummaryModal() {
+            document.getElementById('orderSummaryModal').style.display = 'none';
+        }
+
+        document.getElementById('orderSummaryModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('orderSummaryModal')) {
+                closeOrderSummaryModal();
             }
         });
 
@@ -680,10 +873,12 @@
             let subtotal = 0;
 
             cart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
                 const total = item.price * item.quantity;
                 subtotal += total;
                 const row = document.createElement('tr');
                 row.innerHTML = `
+                    <td><img src="${product.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/100x100/4CAF50/FFFFFF?text=Ürün'"></td>
                     <td>${item.name}</td>
                     <td>${item.price.toLocaleString('tr-TR')} TL</td>
                     <td><input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${item.id}, this.value)"></td>
@@ -708,6 +903,51 @@
             document.getElementById('summary-subtotal').textContent = `${subtotal.toLocaleString('tr-TR')} TL`;
             document.getElementById('summary-tax').textContent = `${tax.toLocaleString('tr-TR')} TL`;
             document.getElementById('summary-total').textContent = `${total.toLocaleString('tr-TR')} TL`;
+        }
+
+        function updateOrderSummaryModal() {
+            const orderItems = document.getElementById('order-items');
+            const orderSubtotal = document.getElementById('order-subtotal');
+            const orderTax = document.getElementById('order-tax');
+            const orderTotal = document.getElementById('order-total');
+            const orderNumber = document.getElementById('order-number');
+            const orderDate = document.getElementById('order-date');
+
+            if (!lastOrder) return;
+
+            orderItems.innerHTML = '';
+            let subtotal = 0;
+
+            lastOrder.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                const total = item.price * item.quantity;
+                subtotal += total;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><img src="${product.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/100x100/4CAF50/FFFFFF?text=Ürün'"></td>
+                    <td>${item.name}</td>
+                    <td>${item.price.toLocaleString('tr-TR')} TL</td>
+                    <td>${item.quantity}</td>
+                    <td>${total.toLocaleString('tr-TR')} TL</td>
+                    <td class="paid">Ödendi</td>
+                `;
+                orderItems.appendChild(row);
+            });
+
+            const tax = subtotal * 0.2;
+            const total = subtotal + tax;
+            orderSubtotal.textContent = `${subtotal.toLocaleString('tr-TR')} TL`;
+            orderTax.textContent = `${tax.toLocaleString('tr-TR')} TL`;
+            orderTotal.textContent = `${total.toLocaleString('tr-TR')} TL`;
+            orderNumber.textContent = generateUUID();
+            orderDate.textContent = new Date().toLocaleString('tr-TR');
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
         }
 
         function updateQuantity(id, quantity) {
